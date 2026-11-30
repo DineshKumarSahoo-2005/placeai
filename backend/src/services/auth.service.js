@@ -3,58 +3,63 @@ const User = require("../models/User");
 const AppError = require("../utils/AppError");
 const jwt = require("jsonwebtoken");
 
-const registerUser = async ({ name, email, password }) => {
-  const existingUser = await User.findOne({ email });
-  if (existingUser) {
-    throw new AppError(
-      "User with this email already exists",
-      409
-    );
+// Register a new user
+const registerUser = async ({ name, email, password, role }) => {
+  // Public registration is restricted to student and company
+  const allowedRoles = ["student", "company"];
+
+  if (!allowedRoles.includes(role)) {
+    throw new AppError("Invalid registration role", 400);
   }
+
+  const existingUser = await User.findOne({ email });
+
+  if (existingUser) {
+    throw new AppError("User with this email already exists", 409);
+  }
+
   const hashedPassword = await bcrypt.hash(password, 12);
+
   const user = await User.create({
     name,
     email,
     password: hashedPassword,
-    role: "student"
+    role,
   });
+
   return user;
 };
 
+// Login existing user
 const loginUser = async ({ email, password }) => {
-  // Step 1: Find user by email
   const user = await User.findOne({ email });
-  if(!user) {
+
+  if (!user) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  // Step 2: Compare entered password with stored hash
-  const isPasswordValid = await bcrypt.compare(
-    password,
-    user.password
-  );
-  if(!isPasswordValid) {
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+
+  if (!isPasswordValid) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  // Step 3: Generate JWT
-  const token = jwt.sign(
-    { role: user.role },
-    process.env.JWT_SECRET,
-    {
-      subject: user._id.toString(),
-      expiresIn: process.env.JWT_EXPIRES_IN || "1d"
-    }
-  );
+  if (!process.env.JWT_SECRET) {
+    throw new AppError("Authentication configuration error", 500);
+  }
 
-  // Step 4: Return user and token
+  const token = jwt.sign({ role: user.role }, process.env.JWT_SECRET, {
+    subject: user._id.toString(),
+    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+  });
+
   return {
     user,
-    token
+    token,
   };
 };
 
 module.exports = {
   registerUser,
-  loginUser
+  loginUser,
 };

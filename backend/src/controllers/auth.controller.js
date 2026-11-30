@@ -4,12 +4,15 @@ const AppError = require("../utils/AppError");
 
 const register = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
+
     const user = await registerUser({
       name,
       email,
       password,
+      role,
     });
+
     res.status(201).json({
       success: true,
       message: "User registered successfully",
@@ -52,8 +55,7 @@ const login = async (req, res, next) => {
 
 const getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id)
-      .select("-password");
+    const user = await User.findById(req.user.id).select("-password");
     if (!user) {
       throw new AppError("User not found", 404);
     }
@@ -61,8 +63,8 @@ const getMe = async (req, res, next) => {
       success: true,
       message: "User profile fetched successfully",
       data: {
-        user
-      }
+        user,
+      },
     });
   } catch (error) {
     next(error);
@@ -72,5 +74,5 @@ const getMe = async (req, res, next) => {
 module.exports = {
   register,
   login,
-  getMe
+  getMe,
 };

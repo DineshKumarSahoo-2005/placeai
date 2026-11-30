@@ -8,6 +8,7 @@ const registerValidation = [
     .bail()
     .isLength({ min: 2, max: 100 })
     .withMessage("Name must be between 2 and 100 characters"),
+
   body("email")
     .trim()
     .notEmpty()
@@ -16,6 +17,7 @@ const registerValidation = [
     .isEmail()
     .withMessage("Please provide a valid email")
     .normalizeEmail(),
+
   body("password")
     .notEmpty()
     .withMessage("Password is required")
@@ -25,8 +27,15 @@ const registerValidation = [
     .bail()
     .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)
     .withMessage(
-      "Password must contain uppercase, lowercase, number and special character"
-    )
+      "Password must contain uppercase, lowercase, number and special character",
+    ),
+
+  body("role")
+    .notEmpty()
+    .withMessage("Role is required")
+    .bail()
+    .isIn(["student", "company"])
+    .withMessage("Role must be student or company"),
 ];
 
 const loginValidation = [
@@ -38,12 +47,11 @@ const loginValidation = [
     .isEmail()
     .withMessage("Please provide a valid email")
     .normalizeEmail(),
-  body("password")
-    .notEmpty()
-    .withMessage("Password is required")
+
+  body("password").notEmpty().withMessage("Password is required"),
 ];
 
 module.exports = {
   registerValidation,
-  loginValidation
+  loginValidation,
 };

@@ -10,66 +10,82 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+
+import { registerUser } from "../../services/authService";
+import { useNavigate } from "react-router-dom";
+
 import "./signup.css";
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: "",
-  });
+  const navigate = useNavigate();
 
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-    setError("");
-    setSuccess("");
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setSuccess("");
 
-    if (formData.fullName.trim().length < 2) {
+    if (name.trim().length < 2) {
       setError("Please enter a valid full name.");
       return;
     }
 
-    if (formData.password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
+    if (password.length > 72) {
+      setError("Password must not exceed 72 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    if (!formData.role) {
-      setError("Please select an account type.");
+    if (!role) {
+      setError("Please select your account type.");
       return;
     }
 
-    // UI-only submission for Day 21
-    setSuccess(
-      "Form validated successfully! Backend signup will be connected on Day 22.",
-    );
-    console.log("Signup form data:", {
-      fullName: formData.fullName,
-      email: formData.email,
-      role: formData.role,
-    });
+    try {
+      setLoading(true);
+
+      const result = await registerUser({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        role,
+      });
+
+      setSuccess(result.message || "Account created successfully!");
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1000);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.response?.data?.errors?.[0]?.msg ||
+          "Registration failed. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -132,8 +148,8 @@ const Signup = () => {
                   id="fullName"
                   name="fullName"
                   placeholder="Enter your full name"
-                  value={formData.fullName}
-                  onChange={handleChange}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   required
                 />
@@ -152,8 +168,8 @@ const Signup = () => {
                   id="signupEmail"
                   name="email"
                   placeholder="you@example.com"
-                  value={formData.email}
-                  onChange={handleChange}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                   required
                 />
@@ -172,8 +188,8 @@ const Signup = () => {
                   id="signupPassword"
                   name="password"
                   placeholder="Create a password (8+ characters)"
-                  value={formData.password}
-                  onChange={handleChange}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
                   required
                 />
@@ -201,8 +217,8 @@ const Signup = () => {
                   id="confirmPassword"
                   name="confirmPassword"
                   placeholder="Confirm your password"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
                   required
                 />
@@ -233,15 +249,15 @@ const Signup = () => {
               <div className="signup-role-options">
                 <label
                   className={`signup-role-card ${
-                    formData.role === "student" ? "selected" : ""
+                    role === "student" ? "selected" : ""
                   }`}
                 >
                   <input
                     type="radio"
                     name="role"
                     value="student"
-                    checked={formData.role === "student"}
-                    onChange={handleChange}
+                    checked={role === "student"}
+                    onChange={(e) => setRole(e.target.value)}
                   />
 
                   <GraduationCap size={23} />
@@ -254,15 +270,15 @@ const Signup = () => {
 
                 <label
                   className={`signup-role-card ${
-                    formData.role === "company" ? "selected" : ""
+                    role === "company" ? "selected" : ""
                   }`}
                 >
                   <input
                     type="radio"
                     name="role"
                     value="company"
-                    checked={formData.role === "company"}
-                    onChange={handleChange}
+                    checked={role === "company"}
+                    onChange={(e) => setRole(e.target.value)}
                   />
 
                   <Building2 size={23} />
@@ -287,9 +303,13 @@ const Signup = () => {
             )}
 
             {/* Submit */}
-            <button type="submit" className="signup-submit-btn">
-              Create account
-              <span>→</span>
+            <button
+              type="submit"
+              className="signup-submit-btn"
+              disabled={loading}
+            >
+              {loading ? "Creating account..." : "Create account"}
+              {!loading && <span>→</span>}
             </button>
 
             <p className="signup-terms">

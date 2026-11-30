@@ -1,10 +1,60 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { loginUser } from "../../services/authService";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./login.css";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
+      return;
+    }
+    try {
+      setLoading(true);
+      const result = await loginUser({
+        email: email.trim(),
+        password,
+      });
+      const { user, token } = result.data;
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      switch (user.role) {
+        case "student":
+          navigate("/student/dashboard");
+          break;
+        case "company":
+          navigate("/company/dashboard");
+          break;
+        case "admin":
+          navigate("/admin/dashboard");
+          break;
+        case "interviewer":
+          navigate("/interviewer/dashboard");
+          break;
+        default:
+          navigate("/");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Invalid email or password. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="login-page">
@@ -54,7 +104,7 @@ const Login = () => {
           </div>
 
           {/* Login Form */}
-          <form className="login-form">
+          <form className="login-form" onSubmit={handleSubmit}>
             {/* Email */}
             <div className="login-input-group">
               <label htmlFor="email">Email address</label>
@@ -66,6 +116,8 @@ const Login = () => {
                   type="email"
                   id="email"
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
@@ -82,6 +134,8 @@ const Login = () => {
                   type={showPassword ? "text" : "password"}
                   id="password"
                   placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
 
@@ -107,10 +161,16 @@ const Login = () => {
               </a>
             </div>
 
+            {error && <div className="login-message login-error">{error}</div>}
+
             {/* Sign In Button */}
-            <button type="submit" className="login-submit-button">
-              <span>Sign in</span>
-              <ArrowRight size={18} />
+            <button
+              type="submit"
+              className="login-submit-button"
+              disabled={loading}
+            >
+              <span>{loading ? "Signing in..." : "Sign in"}</span>
+              {!loading && <ArrowRight size={18} />}
             </button>
           </form>
 
