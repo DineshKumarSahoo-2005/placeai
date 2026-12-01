@@ -1,6 +1,19 @@
-import { Bell, Search, Menu } from "lucide-react";
+import { Bell, Search, Menu, LogOut } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Header() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
+  const displayName = user?.name || "User";
+  const displayRole = user?.role || "Member";
+
   return (
     <header className="topbar">
       <button
@@ -36,13 +49,25 @@ export default function Header() {
         <div className="topbar-divider" />
 
         <div className="topbar-user">
-          <div className="profile-avatar topbar-avatar">A</div>
+          <div className="profile-avatar topbar-avatar">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
 
           <div className="topbar-user-info">
-            <strong>Administrator</strong>
-            <span>Placement cell</span>
+            <strong>{displayName}</strong>
+            <span>{displayRole}</span>
           </div>
         </div>
+
+        <button
+          className="header-logout-button"
+          type="button"
+          onClick={handleLogout}
+          title="Logout"
+          aria-label="Logout"
+        >
+          <LogOut size={18} />
+        </button>
       </div>
     </header>
   );
