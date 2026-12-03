@@ -259,6 +259,7 @@ function StudentProfile() {
             <div className="profile-details-grid">
               <ProfileDetail label="Branch" value={profile.branch} />
               <ProfileDetail label="Department" value={profile.department} />
+              <ProfileDetail label="Degree" value={profile.degree} />
               <ProfileDetail
                 label="Current semester"
                 value={profile.currentSemester}
@@ -285,7 +286,10 @@ function StudentProfile() {
                   </span>
                 ))
               ) : (
-                <EmptySection message="No skills added yet." />
+                <EmptySection
+                  message="No skills added yet."
+                  onRefresh={fetchProfile}
+                />
               )}
             </div>
           )}
@@ -333,7 +337,10 @@ function StudentProfile() {
                   </article>
                 ))
               ) : (
-                <EmptySection message="No projects added yet." />
+                <EmptySection
+                  message="No projects added yet."
+                  onRefresh={fetchProfile}
+                />
               )}
             </div>
           )}
@@ -369,7 +376,10 @@ function StudentProfile() {
                   </article>
                 ))
               ) : (
-                <EmptySection message="No certifications added yet." />
+                <EmptySection
+                  message="No certifications added yet."
+                  onRefresh={fetchProfile}
+                />
               )}
             </div>
           )}
@@ -394,14 +404,12 @@ function ProfileDetail({ label, value }) {
 }
 
 // Reusable empty section
-function EmptySection({ message }) {
+function EmptySection({ message, onRefresh }) {
   return (
     <div className="profile-section-empty">
       <p>{message}</p>
-      <button
-        className="profile-inline-edit-button"
-        onClick={() => window.location.reload()}
-      >
+
+      <button className="profile-inline-edit-button" onClick={onRefresh}>
         Refresh
       </button>
     </div>

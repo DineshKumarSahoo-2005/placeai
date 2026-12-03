@@ -10,6 +10,7 @@ import Signup from "./pages/auth/Signup";
 
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import StudentDashboardPage from "./pages/student/StudentDashboardPage";
+import StudentProfile from "./pages/student/StudentProfile";
 import CompanyDashboardPage from "./pages/company/CompanyDashboardPage";
 import InterviewerDashboardPage from "./pages/interviewer/InterviewerDashboardPage";
 
@@ -29,11 +30,14 @@ function App() {
           </Route>
 
           {/* Student Routes */}
+          {/* Student Routes */}
           <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
             <Route
               path="/student/dashboard"
               element={<StudentDashboardPage />}
             />
+
+            <Route path="/student/profile" element={<StudentProfile />} />
           </Route>
 
           {/* Company Routes */}

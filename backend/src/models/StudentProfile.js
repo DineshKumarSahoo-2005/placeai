@@ -2,130 +2,137 @@ const mongoose = require("mongoose");
 
 const projectSchema = new mongoose.Schema(
   {
-    title:{
+    title: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
-    description:{
+    description: {
       type: String,
       trim: true,
-      maxlength: 1000
+      maxlength: 1000,
     },
-    technologies:[{
+    technologies: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    githubUrl: {
       type: String,
-      trim: true
-    }],
-    githubUrl:{
-      type: String,
-      trim: true
+      trim: true,
     },
-    liveUrl:{
+    liveUrl: {
       type: String,
-      trim: true
-    }
+      trim: true,
+    },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const certificationSchema = new mongoose.Schema(
   {
-    name:{
+    name: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
-    issuingOrganization:{
+    issuingOrganization: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
-    issueDate:{
-      type: Date
+    issueDate: {
+      type: Date,
     },
-    credentialUrl:{
+    credentialUrl: {
       type: String,
-      trim: true
-    }
+      trim: true,
+    },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const studentProfileSchema = new mongoose.Schema(
   {
     // Reference to User collection
-    user:{
+    user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      unique: true
+      unique: true,
     },
 
     // Personal Information
-    phone:{
+    phone: {
       type: String,
-      trim: true
+      trim: true,
     },
 
     // Academic Information
-    rollNumber:{
+    rollNumber: {
       type: String,
       trim: true,
-      uppercase: true
+      uppercase: true,
     },
 
-    branch:{
+    branch: {
       type: String,
-      trim: true
+      trim: true,
     },
 
-    department:{
+    department: {
       type: String,
-      trim: true
+      trim: true,
     },
 
-    currentSemester:{
+    degree: {
+      type: String,
+      trim: true,
+      default: "B.Tech",
+    },
+
+    currentSemester: {
       type: Number,
       min: 1,
-      max: 12
+      max: 8,
     },
 
-    cgpa:{
+    cgpa: {
       type: Number,
       min: 0,
-      max: 10
+      max: 10,
     },
 
-    activeBacklogs:{
+    activeBacklogs: {
       type: Number,
       min: 0,
-      default: 0
+      default: 0,
     },
 
-    graduationYear:{
-      type: Number
+    graduationYear: {
+      type: Number,
     },
 
     // Technical Skills
-    skills:[{
-      type: String,
-      trim: true
-    }],
+    skills: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
 
     // Projects
     projects: [projectSchema],
 
     // Certifications
-    certifications: [certificationSchema]
+    certifications: [certificationSchema],
   },
   {
-    timestamps: true
-  }
+    timestamps: true,
+  },
 );
 
-const StudentProfile = mongoose.model(
-  "StudentProfile",
-  studentProfileSchema
-);
+const StudentProfile = mongoose.model("StudentProfile", studentProfileSchema);
 
 module.exports = StudentProfile;

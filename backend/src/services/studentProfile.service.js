@@ -7,6 +7,7 @@ const pickProfileData = (data) => {
     "rollNumber",
     "branch",
     "department",
+    "degree",
     "currentSemester",
     "cgpa",
     "activeBacklogs",
@@ -28,15 +29,16 @@ const calculateProfileCompletion = (profile) => {
     Boolean(profile.rollNumber),
     Boolean(profile.branch),
     Boolean(profile.department),
+    Boolean(profile.degree),
     Boolean(profile.currentSemester),
     profile.cgpa !== undefined && profile.cgpa !== null,
     profile.graduationYear !== undefined && profile.graduationYear !== null,
     Array.isArray(profile.skills) && profile.skills.length > 0,
     Array.isArray(profile.projects) && profile.projects.length > 0,
-    Array.isArray(profile.certifications) && profile.certifications.length > 0,
   ];
 
   const completed = checks.filter(Boolean).length;
+
   return Math.round((completed / checks.length) * 100);
 };
 
@@ -68,9 +70,14 @@ const getProfile = async (userId) => {
 
 // Update student profile
 const updateProfile = async (userId, profileData) => {
+  const updatedData = pickProfileData(profileData);
+
+  if (Object.keys(updatedData).length === 0) {
+    throw new AppError("Please provide at least one field to update", 400);
+  }
   const profile = await StudentProfile.findOneAndUpdate(
     { user: userId },
-    { $set: pickProfileData(profileData) },
+    { $set: updatedData },
     {
       new: true,
       runValidators: true,
