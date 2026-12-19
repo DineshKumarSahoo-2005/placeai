@@ -8,10 +8,12 @@ import {
   Pencil,
   ArrowUpRight,
   Plus,
+  FileText,
 } from "lucide-react";
 
 import { getStudentProfile } from "../../services/studentProfileService";
 import StudentProfileForm from "./StudentProfileForm";
+import ResumeSection from "./ResumeSection";
 import "./student-profile.css";
 
 const profileSections = [
@@ -20,6 +22,7 @@ const profileSections = [
   { id: "skills", label: "Skills", icon: Code2 },
   { id: "projects", label: "Projects", icon: FolderGit2 },
   { id: "certifications", label: "Certifications", icon: Award },
+  { id: "resume", label: "Resume", icon: FileText },
 ];
 
 function StudentProfile() {
@@ -383,6 +386,9 @@ function StudentProfile() {
               )}
             </div>
           )}
+
+          {/* Resume */}
+          {activeSection === "resume" && <ResumeSection />}
         </main>
       </div>
     </div>

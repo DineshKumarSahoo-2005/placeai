@@ -14,6 +14,7 @@ const applicationRoutes = require("./routes/application.routes");
 const companyApplicationRoutes = require("./routes/companyApplication.routes");
 const adminApplicationRoutes = require("./routes/adminApplication.routes");
 const adminAnalyticsRoutes = require("./routes/adminAnalytics.routes");
+const resumeRoutes = require("./routes/resume.routes");
 
 const errorHandler = require("./middleware/errorHandler");
 const notFound = require("./middleware/notFound");
@@ -39,9 +40,9 @@ app.use("/api/v1/applications", applicationRoutes);
 app.use("/api/v1/company/applications", companyApplicationRoutes);
 app.use("/api/v1/admin/applications", adminApplicationRoutes);
 app.use("/api/v1/admin/analytics", adminAnalyticsRoutes);
+app.use("/api/v1/resumes", resumeRoutes);
 
 app.use(notFound);
-app.use(errorHandler);
 
 // Centralized error handler
 app.use(errorHandler);

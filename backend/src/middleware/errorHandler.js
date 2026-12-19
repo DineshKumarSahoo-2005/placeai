@@ -22,14 +22,29 @@ const errorHandler = (err, req, res, next) => {
     message = "Invalid resource ID";
   }
 
+  // Multer upload errors
+  if (err.name === "MulterError") {
+    statusCode = 400;
+
+    if (err.code === "LIMIT_FILE_SIZE") {
+      message = "Resume file must not exceed 5 MB";
+    } else if (err.code === "LIMIT_FILE_COUNT") {
+      message = "Only one resume can be uploaded at a time";
+    } else if (err.code === "LIMIT_UNEXPECTED_FILE") {
+      message = "Unexpected file field. Use the field name 'resume'";
+    } else {
+      message = "Resume upload failed";
+    }
+  }
+
   console.error(err);
 
   res.status(statusCode).json({
     success: false,
     message,
     ...(process.env.NODE_ENV === "development" && {
-      stack: err.stack
-    })
+      stack: err.stack,
+    }),
   });
 };
 
