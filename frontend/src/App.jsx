@@ -13,6 +13,9 @@ import StudentDashboardPage from "./pages/student/StudentDashboardPage";
 import StudentProfile from "./pages/student/StudentProfile";
 import CompanyDashboardPage from "./pages/company/CompanyDashboardPage";
 import InterviewerDashboardPage from "./pages/interviewer/InterviewerDashboardPage";
+import StudentJobDrivesPage from "./pages/student/StudentJobDrivesPage";
+import StudentJobDriveDetailsPage from "./pages/student/StudentJobDriveDetailsPage";
+import StudentApplicationsPage from "./pages/student/StudentApplicationsPage";
 
 function App() {
   return (
@@ -30,7 +33,6 @@ function App() {
           </Route>
 
           {/* Student Routes */}
-          {/* Student Routes */}
           <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
             <Route
               path="/student/dashboard"
@@ -38,6 +40,18 @@ function App() {
             />
 
             <Route path="/student/profile" element={<StudentProfile />} />
+            <Route
+              path="/student/job-drives"
+              element={<StudentJobDrivesPage />}
+            />
+            <Route
+              path="/student/job-drives/:id"
+              element={<StudentJobDriveDetailsPage />}
+            />
+            <Route
+              path="/student/applications"
+              element={<StudentApplicationsPage />}
+            />
           </Route>
 
           {/* Company Routes */}
